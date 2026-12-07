@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_marketplace_waybill" model="ir.ui.view">
+        <field name="name">stock.picking.form.marketplace.waybill</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_bulk_print_waybill"
+                        string="Print Marketplace Resi"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="not primary_waybill_id and not carrier_tracking_ref"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Marketplace Waybills" name="marketplace_waybills">
+                    <group>
+                        <group>
+                            <field name="marketplace_channel"/>
+                            <field name="marketplace_order_ref"/>
+                        </group>
+                        <group>
+                            <field name="primary_waybill_id" readonly="1"/>
+                            <field name="waybill_print_state" widget="badge"
+                                   decoration-success="waybill_print_state == 'printed'"
+                                   decoration-warning="waybill_print_state == 'not_printed'"/>
+                            <field name="waybill_print_count"/>
+                        </group>
+                    </group>
+                    <field name="waybill_ids">
+                        <list>
+                            <field name="waybill_number"/>
+                            <field name="marketplace_channel" widget="badge"/>
+                            <field name="courier_name"/>
+                            <field name="fetch_state" widget="badge"
+                                   decoration-success="fetch_state == 'fetched'"
+                                   decoration-info="fetch_state == 'pending'"
+                                   decoration-danger="fetch_state == 'failed'"/>
+                            <field name="print_state" widget="badge"
+                                   decoration-success="print_state == 'printed'"
+                                   decoration-warning="print_state == 'not_printed'"/>
+                            <field name="print_count"/>
+                            <field name="is_active_waybill"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_list_marketplace_waybill" model="ir.ui.view">
+        <field name="name">stock.picking.list.marketplace.waybill</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="marketplace_channel" optional="hide"/>
+                <field name="waybill_print_state" widget="badge" optional="show"
+                       decoration-success="waybill_print_state == 'printed'"
+                       decoration-warning="waybill_print_state == 'not_printed'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_server_picking_bulk_print_waybills" model="ir.actions.server">
+        <field name="name">Bulk Print Marketplace Resi (PDF)</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_bulk_print_waybill()</field>
+    </record>
+</odoo>

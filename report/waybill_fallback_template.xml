@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_waybill_fallback" model="ir.actions.report">
+        <field name="name">Marketplace Waybill (Fallback A6)</field>
+        <field name="model">marketplace.waybill</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">marketplace_waybill.report_waybill_fallback_doc</field>
+        <field name="report_file">marketplace_waybill.report_waybill_fallback_doc</field>
+        <field name="paperformat_id" ref="marketplace_waybill.paperformat_thermal_a6_waybill"/>
+        <field name="print_report_name">'Waybill_%s' % (object.waybill_number or 'draft')</field>
+    </record>
+
+    <template id="report_waybill_fallback_doc">
+        <t t-call="web.basic_layout">
+            <t t-foreach="docs" t-as="o">
+                <div class="page" style="font-family: Arial, sans-serif; font-size: 11px; padding: 6px; border: 1px solid #000; page-break-after: always;">
+                    <div style="display: flex; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 4px; margin-bottom: 6px;">
+                        <div>
+                            <strong style="font-size: 14px; text-transform: uppercase;" t-esc="dict(o._fields['marketplace_channel'].selection).get(o.marketplace_channel, o.marketplace_channel)"/>
+                            <div t-if="o.marketplace_order_ref">Order: <span t-esc="o.marketplace_order_ref"/></div>
+                        </div>
+                        <div style="text-align: right;">
+                            <strong style="font-size: 13px;" t-esc="o.courier_name or 'COURIER'"/>
+                            <div t-if="o.picking_id" t-esc="o.picking_id.name"/>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin: 10px 0; padding: 6px; border: 1px dashed #333;">
+                        <img t-if="o.waybill_number"
+                             t-att-src="'/report/barcode/?barcode_type=%s&amp;value=%s&amp;width=%s&amp;height=%s' % ('Code128', o.waybill_number, 600, 120)"
+                             style="width: 90%; height: 55px;"
+                             alt="Waybill Barcode"/>
+                        <div style="font-size: 14px; font-weight: bold; letter-spacing: 1px; margin-top: 4px;" t-esc="o.waybill_number"/>
+                    </div>
+
+                    <div style="border-top: 1px solid #000; padding-top: 6px; margin-top: 6px;">
+                        <strong>Penerima (Recipient):</strong><br/>
+                        <t t-if="o.partner_id">
+                            <span style="font-weight: bold;" t-esc="o.partner_id.name"/><br/>
+                            <span t-if="o.partner_id.phone">Tel: <span t-esc="o.partner_id.phone"/><br/></span>
+                            <span t-esc="o.partner_id._display_address(without_company=True)"/>
+                        </t>
+                    </div>
+
+                    <div t-if="o.picking_id and o.picking_id.move_ids_without_package" style="border-top: 1px solid #000; padding-top: 6px; margin-top: 8px;">
+                        <strong>Items:</strong>
+                        <table style="width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 10px;">
+                            <tr t-foreach="o.picking_id.move_ids_without_package" t-as="move">
+                                <td style="padding: 2px 0;" t-esc="move.product_id.display_name"/>
+                                <td style="text-align: right; font-weight: bold;" t-esc="int(move.product_uom_qty)"/>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

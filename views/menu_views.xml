@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_marketplace_waybill_root"
+              name="Marketplace Waybills"
+              parent="stock.menu_stock_warehouse_mgmt"
+              action="action_marketplace_waybill"
+              sequence="35"/>
+</odoo>

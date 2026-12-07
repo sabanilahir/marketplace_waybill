@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_bulk_print_confirm_wizard_form" model="ir.ui.view">
+        <field name="name">bulk.print.confirm.wizard.form</field>
+        <field name="model">bulk.print.confirm.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Duplicate Print Confirmation">
+                <div class="alert alert-warning" role="alert">
+                    <strong>Warning:</strong>
+                    <field name="already_printed_count" readonly="1" class="oe_inline fw-bold"/>
+                    out of
+                    <field name="total_count" readonly="1" class="oe_inline fw-bold"/>
+                    selected waybill(s) have already been printed before.
+                </div>
+                <group>
+                    <group>
+                        <field name="total_count" readonly="1"/>
+                        <field name="unprinted_count" readonly="1"/>
+                        <field name="already_printed_count" readonly="1"/>
+                    </group>
+                </group>
+                <field name="waybill_ids" readonly="1">
+                    <list>
+                        <field name="waybill_number"/>
+                        <field name="marketplace_channel"/>
+                        <field name="courier_name"/>
+                        <field name="print_state" widget="badge"
+                               decoration-success="print_state == 'printed'"
+                               decoration-warning="print_state == 'not_printed'"/>
+                        <field name="print_count"/>
+                        <field name="last_printed_date"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_print_unprinted_only"
+                            string="Print Only Unprinted"
+                            type="object"
+                            class="btn-primary"
+                            invisible="unprinted_count == 0"/>
+                    <button name="action_reprint_all"
+                            string="Reprint All Selected"
+                            type="object"
+                            class="btn-secondary"/>
+                    <button string="Cancel" class="btn-link" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_marketplace_waybill_user,marketplace.waybill.user,model_marketplace_waybill,stock.group_stock_user,1,1,1,0
+access_marketplace_waybill_manager,marketplace.waybill.manager,model_marketplace_waybill,stock.group_stock_manager,1,1,1,1
+access_bulk_print_confirm_wizard_user,bulk.print.confirm.wizard.user,model_bulk_print_confirm_wizard,stock.group_stock_user,1,1,1,1
