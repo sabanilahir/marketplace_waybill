@@ -10,14 +10,14 @@
                         string="Print Marketplace Resi"
                         type="object"
                         class="btn-secondary"
-                        invisible="not primary_waybill_id and not carrier_tracking_ref"/>
+                        invisible="not primary_waybill_id"/>
             </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Marketplace Waybills" name="marketplace_waybills">
                     <group>
                         <group>
-                            <field name="marketplace_channel"/>
-                            <field name="marketplace_order_ref"/>
+                            <field name="waybill_channel"/>
+                            <field name="waybill_order_ref"/>
                         </group>
                         <group>
                             <field name="primary_waybill_id" readonly="1"/>
@@ -54,7 +54,7 @@
         <field name="inherit_id" ref="stock.vpicktree"/>
         <field name="arch" type="xml">
             <xpath expr="//field[@name='state']" position="after">
-                <field name="marketplace_channel" optional="hide"/>
+                <field name="waybill_channel" optional="hide"/>
                 <field name="waybill_print_state" widget="badge" optional="show"
                        decoration-success="waybill_print_state == 'printed'"
                        decoration-warning="waybill_print_state == 'not_printed'"/>

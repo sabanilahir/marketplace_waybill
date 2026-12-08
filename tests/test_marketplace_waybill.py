@@ -26,8 +26,8 @@ class TestMarketplaceWaybill(TransactionCase):
             "picking_type_id": cls.picking_type_out.id,
             "location_id": cls.picking_type_out.default_location_src_id.id,
             "location_dest_id": cls.env.ref("stock.stock_location_customers").id,
-            "marketplace_channel": "tiktok",
-            "marketplace_order_ref": "TT-2026-0001",
+            "waybill_channel": "tiktok",
+            "waybill_order_ref": "TT-2026-0001",
         })
 
     def test_01_sync_waybill_from_picking(self):

@@ -4,7 +4,7 @@ from odoo import fields, models
 class SaleOrder(models.Model):
     _inherit = "sale.order"
 
-    marketplace_channel = fields.Selection(
+    waybill_channel = fields.Selection(
         selection=[
             ("tiktok", "TikTok Shop"),
             ("shopee", "Shopee"),
@@ -15,7 +15,7 @@ class SaleOrder(models.Model):
         string="Marketplace",
         index=True,
     )
-    marketplace_order_ref = fields.Char(
+    waybill_order_ref = fields.Char(
         string="Marketplace Order ID",
         index=True,
     )
@@ -28,9 +28,9 @@ class SaleOrder(models.Model):
     def action_confirm(self):
         res = super().action_confirm()
         for order in self:
-            if order.marketplace_channel or order.marketplace_order_ref:
+            if order.waybill_channel or order.waybill_order_ref:
                 order.picking_ids.write({
-                    "marketplace_channel": order.marketplace_channel,
-                    "marketplace_order_ref": order.marketplace_order_ref,
+                    "waybill_channel": order.waybill_channel,
+                    "waybill_order_ref": order.waybill_order_ref,
                 })
         return res

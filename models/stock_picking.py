@@ -16,7 +16,7 @@ class StockPicking(models.Model):
         compute="_compute_primary_waybill",
         store=True,
     )
-    marketplace_channel = fields.Selection(
+    waybill_channel = fields.Selection(
         selection=[
             ("tiktok", "TikTok Shop"),
             ("shopee", "Shopee"),
@@ -27,7 +27,7 @@ class StockPicking(models.Model):
         string="Marketplace",
         index=True,
     )
-    marketplace_order_ref = fields.Char(
+    waybill_order_ref = fields.Char(
         string="Marketplace Order ID",
         index=True,
     )
@@ -59,7 +59,7 @@ class StockPicking(models.Model):
     ):
         """Helper hook for marketplace connectors to register or update a waybill on this picking."""
         self.ensure_one()
-        waybill_no = waybill_number or self.carrier_tracking_ref
+        waybill_no = waybill_number or getattr(self, "carrier_tracking_ref", False)
         if not waybill_no:
             return self.env["marketplace.waybill"]
 
@@ -73,8 +73,8 @@ class StockPicking(models.Model):
             "picking_id": self.id,
             "sale_id": self.sale_id.id if self.sale_id else False,
             "company_id": self.company_id.id,
-            "marketplace_channel": marketplace_channel or self.marketplace_channel or "tiktok",
-            "marketplace_order_ref": marketplace_order_ref or self.marketplace_order_ref,
+            "marketplace_channel": marketplace_channel or self.waybill_channel or "tiktok",
+            "marketplace_order_ref": marketplace_order_ref or self.waybill_order_ref,
             "courier_name": courier_name or (self.carrier_id.name if "carrier_id" in self._fields and self.carrier_id else False),
         }
         if label_url:
@@ -98,7 +98,7 @@ class StockPicking(models.Model):
 
         # Auto-create waybill records from carrier_tracking_ref if connector only filled tracking ref
         missing_pickings = self.filtered(
-            lambda p: not p.primary_waybill_id and p.carrier_tracking_ref
+            lambda p: not p.primary_waybill_id and getattr(p, "carrier_tracking_ref", False)
         )
         for picking in missing_pickings:
             waybills |= picking.action_sync_or_create_waybill()
