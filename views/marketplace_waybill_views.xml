@@ -108,7 +108,7 @@
                 <filter string="Label Pending" name="fetch_pending" domain="[('fetch_state', '=', 'pending')]"/>
                 <filter string="Label Failed" name="fetch_failed" domain="[('fetch_state', '=', 'failed')]"/>
                 <filter string="Active Only" name="active_only" domain="[('is_active_waybill', '=', True)]"/>
-                <group string="Group By">
+                <group>
                     <filter string="Marketplace" name="group_channel" context="{'group_by': 'marketplace_channel'}"/>
                     <filter string="Courier" name="group_courier" context="{'group_by': 'courier_name'}"/>
                     <filter string="Print Status" name="group_print_state" context="{'group_by': 'print_state'}"/>
