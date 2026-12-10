@@ -1,20 +1,24 @@
 # Marketplace Waybill Management (Odoo 19)
 
-Odoo 19 module to manage, cache, and bulk-print shipping labels (resi / waybill) synced from marketplace connectors such as TikTok Shop, Shopee, Tokopedia, and Lazada.
+Odoo 19 module to manage, cache, and bulk-print shipping labels (resi / waybill) synced from marketplace connectors such as TikTok Shop (`sale_tiktok`), Shopee, Tokopedia, and Lazada.
 
 ## Features
 
 - **Dedicated `marketplace.waybill` Model**: Stores waybill numbers, marketplace metadata, cached PDF labels (`attachment=True`), fetch status, and print audit logs without bloating `stock.picking`.
 - **Pre-fetch & Caching (`ir.cron`)**: Automatically downloads pending marketplace label PDFs in batches (default every 5 minutes, 50 records per batch).
 - **Bulk Print Thermal A6 (`100x150 mm`)**:
-  - Select multiple records in **Inventory -> Operations -> Marketplace Waybills** or **Delivery Orders (`stock.picking`)** and click **Action -> Bulk Print Waybills (PDF)**.
+  - Select multiple records in **Inventory -> Operations -> Marketplace Waybills** or **Transfers / Pick (`stock.picking`)** and click **Action -> Bulk Print Marketplace Resi (PDF)**.
   - Merges official marketplace PDFs into a single inline PDF stream via `odoo.tools.pdf.merge_pdf()`.
   - Falls back to a built-in QWeb A6 thermal label when only a tracking number is available.
 - **Anti-Duplicate Print Guard**: Detects if any selected waybill was already printed (`print_count > 0`) and opens a confirmation wizard allowing **Print Only Unprinted** or **Reprint All Selected**.
+- **Built-in TikTok Shop (`sale_tiktok`) Batch Bridge**:
+  - **TikTok: Batch Ship Orders**: Runs `tiktok.picking.ship.wizard` (`action_ship_order`) across selected unshipped TikTok Pickings with per-record savepoint isolation (≤ 25 sync, > 25 automatically queued via cron).
+  - **TikTok: Batch Download & Print Labels (PDF)**: Syncs missing PDFs via `action_tiktok_sync_pickings()`, caches `tiktok_label_attachment_id` in `marketplace.waybill`, and merges all labels into one A6 PDF.
+  - **TikTok: Batch Ship & Print Labels (PDF)**: 1-click flow combining batch ship + label download + merged A6 PDF print.
 
 ## Connector Integration Hooks
 
-Your existing marketplace connector (e.g., TikTok Shop) can integrate in two simple ways:
+Your existing marketplace connector can integrate in two simple ways:
 
 ### 1. Push waybill data from `stock.picking`
 ```python
@@ -36,14 +40,13 @@ class MarketplaceWaybill(models.Model):
     def _fetch_label_pdf_content(self):
         self.ensure_one()
         if self.marketplace_channel == "tiktok":
-            # Call your connector's signed TikTok Shop API and return raw PDF bytes
             return self.picking_id._tiktok_download_label_bytes()
         return super()._fetch_label_pdf_content()
 ```
 
 ## Installation & Testing
 
-1. Place `marketplace_waybill` in your Odoo 19 `addons_path`.
+1. Place `marketplace_waybill` in your Odoo 19 `addons_path` (or add as a Git submodule in Odoo.sh).
 2. Update Apps List and install **Marketplace Waybill Management** (`marketplace_waybill`).
 3. Run unit tests:
 ```bash

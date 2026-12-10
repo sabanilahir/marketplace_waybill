@@ -18,6 +18,7 @@
                         <group>
                             <field name="waybill_channel"/>
                             <field name="waybill_order_ref"/>
+                            <field name="tiktok_bulk_ship_queued"/>
                         </group>
                         <group>
                             <field name="primary_waybill_id" readonly="1"/>
@@ -26,6 +27,9 @@
                                    decoration-warning="waybill_print_state == 'not_printed'"/>
                             <field name="waybill_print_count"/>
                         </group>
+                    </group>
+                    <group invisible="not tiktok_bulk_ship_error">
+                        <field name="tiktok_bulk_ship_error" readonly="1"/>
                     </group>
                     <field name="waybill_ids">
                         <list>
@@ -69,5 +73,32 @@
         <field name="binding_view_types">list,form</field>
         <field name="state">code</field>
         <field name="code">action = records.action_bulk_print_waybill()</field>
+    </record>
+
+    <record id="action_server_tiktok_batch_ship" model="ir.actions.server">
+        <field name="name">TikTok: Batch Ship Orders</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_tiktok_batch_ship()</field>
+    </record>
+
+    <record id="action_server_tiktok_batch_download_print" model="ir.actions.server">
+        <field name="name">TikTok: Batch Download &amp; Print Labels (PDF)</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_tiktok_batch_download_and_print()</field>
+    </record>
+
+    <record id="action_server_tiktok_batch_ship_print" model="ir.actions.server">
+        <field name="name">TikTok: Batch Ship &amp; Print Labels (PDF)</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="state">code</field>
+        <field name="code">action = records.action_tiktok_batch_ship_and_print()</field>
     </record>
 </odoo>
