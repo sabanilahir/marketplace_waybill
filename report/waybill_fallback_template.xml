@@ -42,10 +42,10 @@
                         </t>
                     </div>
 
-                    <div t-if="o.picking_id and o.picking_id.move_ids_without_package" style="border-top: 1px solid #000; padding-top: 6px; margin-top: 8px;">
+                    <div t-if="o.picking_id and o.picking_id.move_ids" style="border-top: 1px solid #000; padding-top: 6px; margin-top: 8px;">
                         <strong>Items:</strong>
                         <table style="width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 10px;">
-                            <tr t-foreach="o.picking_id.move_ids_without_package" t-as="move">
+                            <tr t-foreach="o.picking_id.move_ids" t-as="move">
                                 <td style="padding: 2px 0;" t-esc="move.product_id.display_name"/>
                                 <td style="text-align: right; font-weight: bold;" t-esc="int(move.product_uom_qty)"/>
                             </tr>
